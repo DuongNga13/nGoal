@@ -163,7 +163,7 @@ services:
       retries: 5
       start_period: 30s
     ports:
-      - '${API_PORT:-3000}:3000'
+      - '127.0.0.1:${API_PORT:-3000}:3000'
 
   # The origins are read at startup and handed to the browser by the server render,
   # so the image carries none of them and a changed API_URL only needs a restart.
@@ -201,7 +201,7 @@ services:
       retries: 5
       start_period: 20s
     ports:
-      - '${WEB_PORT:-3001}:3001'
+      - '127.0.0.1:${WEB_PORT:-3001}:3001'
 
 volumes:
   postgres-data:

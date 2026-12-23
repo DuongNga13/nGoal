@@ -39,11 +39,42 @@
 | `EXPLAIN` truy vấn quá hạn | `Seq Scan on issue (cost=0.00..13.75 rows=83 width=40)`, `Filter: (due_date < CURRENT_DATE)` *(bảng nhỏ 25 dòng nên PostgreSQL ưu tiên `Seq Scan`)* | ✅ Đạt |
 | Backup & Restore (`pg_dump` / `pg_restore`) | Dump `-Fc` dung lượng **`418K`**, tổng thời gian dump + restore **`3963 ms` (~3,96 giây)**; đối chiếu `ngoal` vs `ngoal_restore`: `user=2`, `project=4`, `issue=25`, `label=14` (**khớp 100%**) | ✅ Đạt |
 
-## 4. Việc cần chụp ảnh bổ sung từ trình duyệt
+## 4. Kết quả kiểm thử tải (Load Testing — Điểm cộng)
 
+Thực hiện ngày **2026-12-24** bằng script [`scripts/load-test.ts`](../scripts/load-test.ts) bắn trực tiếp qua HTTPS vào hệ thống đang chạy trên Azure VM `vm-ngoal` (`Standard_B2als_v2`, 2 vCPU / 4 GB RAM, region `eastasia`):
+
+| Endpoint | Cấu hình | Tổng request | Thành công / Lỗi | Tỷ lệ lỗi | Throughput (RPS) | Avg | p50 | p95 | p99 | Max |
+| --- | --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `GET /health` (API) | 20 VUs, 15.06s | `4,470` | `4,470 / 0` | `0.00%` | **`296.88 req/s`** | `67.3 ms` | `64.2 ms` | `76.7 ms` | `132.0 ms` | `415.9 ms` |
+| `GET /login` (Web SSR) | 10 VUs, 10.49s | `125` | `125 / 0` | `0.00%` | **`11.91 req/s`** | `820.9 ms` | `810.2 ms` | `1223.2 ms` | `1528.7 ms` | `1531.7 ms` |
+
+**Phân tích nhanh:**
+- **API (`Bun + Elysia + PostgreSQL SELECT 1`)** chịu tải ổn định gần `300 req/s` ở 20 người dùng đồng thời, độ trễ `p95 = 76.7 ms`, **không phát sinh lỗi (`0%`)**.
+- **Web (`Next.js 16 SSR`)** đạt `~11.9 req/s` với `p95 = 1.22s`, **không lỗi (`0%`)** — chi phí render React phía server trên 2 vCPU cao hơn API JSON thuần. Khi mở rộng thực tế có thể đặt CDN/cache cho trang tĩnh (`/login`) hoặc tách container Web/API scale độc lập.
+
+## 5. Danh sách ảnh minh chứng
+
+**Đã chụp tự động trong repo:**
+- [x] [`docs/architecture.png`](architecture.png) — Sơ đồ kiến trúc thực tế trên Microsoft Azure
+- [x] [`docs/evidence/web-login.png`](evidence/web-login.png) — Giao diện đăng nhập live tại `https://23-100-91-186.sslip.io/login`
+- [x] [`docs/evidence/api-health.png`](evidence/api-health.png) — Phản hồi `GET https://api.23-100-91-186.sslip.io/health`
+- [x] [`docs/evidence/github-actions.png`](evidence/github-actions.png) — Tab GitHub Actions (`ci.yml` / `deploy.yml`) trên `DuongNga13/nGoal`
+
+**Cần nhóm tự chụp (cần đăng nhập Azure Portal / SSH VM):**
 - [ ] Biểu đồ CPU / Memory / Network trong **Azure Portal → `vm-ngoal` → Metrics**
 - [ ] Ảnh **Budget Alert** trong **Cost Management + Billing → Budgets**
-- [ ] Ảnh bật **MFA** trên tài khoản Azure
-- [ ] Ảnh giao diện Kanban / Dashboard của `https://23-100-91-186.sslip.io` và **ER Diagram** từ IntelliJ
-- [ ] Ảnh `docker compose logs --tail=20 api`
-- [ ] Ảnh tab **GitHub Actions** (`ci.yml` / `deploy.yml`) trên `DuongNga13/nGoal`
+- [ ] Ảnh quy tắc **NSG Inbound security rules** (`80`, `443`, `22` giới hạn IP)
+- [ ] Ảnh bật **MFA** trên tài khoản Microsoft / Azure
+- [ ] Ảnh `docker compose logs --tail=30 api` trên VM (hoàn tất **T7**)
+- [ ] Ảnh giao diện Kanban / Dashboard sau khi đăng nhập `demo@ngoal.test` và **ER Diagram** từ IntelliJ
+
+## 6. Kiểm tra Terraform IaC (`infra/`)
+
+- **Ngày kiểm tra:** 2026-12-24
+- **Kết quả:** Máy hiện tại **chưa cài đặt `terraform` CLI** (không tìm thấy `terraform.exe` trong `PATH`), do đó chưa thể chạy `terraform init -backend=false` và `terraform validate`.
+- **Cách chạy khi cài đặt xong:**
+  ```powershell
+  cd D:\DunaVJU\DTDM\ngoal\infra
+  terraform init -backend=false
+  terraform validate
+  ```

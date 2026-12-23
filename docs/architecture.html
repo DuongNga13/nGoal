@@ -14,6 +14,8 @@
         --accent: #bf4520;
         --accent-tint: #faeae5;
         --link: #1f5f99;
+        --ok: #1b7a4b;
+        --ok-tint: #e8f5ee;
       }
       * {
         box-sizing: border-box;
@@ -30,7 +32,7 @@
           sans-serif;
       }
       .wrap {
-        max-width: 1080px;
+        max-width: 1120px;
         margin: 0 auto;
         background: var(--paper-2);
         border: 1px solid var(--rule);
@@ -61,7 +63,7 @@
       svg {
         display: block;
         width: 100%;
-        min-width: 960px;
+        min-width: 980px;
         height: auto;
       }
       .note {
@@ -75,25 +77,28 @@
   </head>
   <body>
     <div class="wrap">
-      <p class="eyebrow">Cloud Computing Project · Microsoft Azure Target Architecture</p>
-      <h1>Kiến trúc triển khai nGoal trên Azure</h1>
+      <p class="eyebrow">Cloud Computing Project · Microsoft Azure (region: eastasia)</p>
+      <h1>Kiến trúc triển khai nGoal trên Microsoft Azure</h1>
       <p class="subtitle">
-        Luồng truy cập từ người dùng qua HTTPS đến Web, API, PostgreSQL 17, Backup và Observability.
-        Dùng bảng màu mặc định của diagram-design.
+        Resource Group <strong>rg-ngoal-cloud</strong> · VM <strong>vm-ngoal</strong>
+        (Standard_B2als_v2, 2 vCPU / 4 GB RAM, Ubuntu 24.04) · IP tĩnh
+        <strong>23.100.91.186</strong> · Tên miền HTTPS <strong>23-100-91-186.sslip.io</strong>
       </p>
 
       <div class="svg-scroll">
         <svg
-          viewBox="0 0 960 440"
+          viewBox="0 0 1000 470"
           role="img"
           aria-labelledby="ngoal-arch-title ngoal-arch-desc"
           xmlns="http://www.w3.org/2000/svg"
         >
           <title id="ngoal-arch-title">Kiến trúc triển khai nGoal trên Microsoft Azure</title>
           <desc id="ngoal-arch-desc">
-            Sơ đồ luồng dữ liệu từ trình duyệt người dùng qua HTTPS tới Nginx hoặc ingress, ứng dụng
-            Next.js Web và Bun Elysia API, cơ sở dữ liệu PostgreSQL 17, bản sao lưu pg_dump và giám
-            sát Azure Monitor.
+            Sơ đồ thực tế luồng dữ liệu từ trình duyệt người dùng qua HTTPS Let's Encrypt và NSG tới
+            Caddy Reverse Proxy, các container Docker Compose gồm nGoal Web (Next.js 16), nGoal API
+            (Bun/Elysia + /health), PostgreSQL 17 (volume postgres-data), RustFS/MinIO object
+            storage, sao lưu pg_dump/pg_restore, giám sát Azure Monitor, Budget Alert và pipeline
+            GitHub Actions CI/CD.
           </desc>
           <defs>
             <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
@@ -119,46 +124,72 @@
             >
               <path d="M0,1 L7,4 L0,7 Z" fill="#bf4520" />
             </marker>
+            <marker id="arrow-ok" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+              <path d="M0,1 L7,4 L0,7 Z" fill="#1b7a4b" />
+            </marker>
           </defs>
 
           <!-- Cloud boundary -->
           <rect
-            x="200"
-            y="24"
-            width="736"
-            height="332"
+            x="208"
+            y="20"
+            width="768"
+            height="372"
             rx="6"
             fill="#f5f5f5"
             stroke="#2d3142"
-            stroke-width="1"
+            stroke-width="1.2"
             stroke-dasharray="6,4"
           />
-          <rect x="216" y="34" width="228" height="20" rx="2" fill="#f5f5f5" />
+          <rect x="224" y="10" width="388" height="20" rx="2" fill="#ffffff" />
           <text
-            x="220"
-            y="48"
+            x="230"
+            y="24"
             font-family="Consolas, ui-monospace, monospace"
             font-size="11"
-            fill="#5e6478"
+            font-weight="600"
+            fill="#2d3142"
           >
-            AZURE CLOUD · PRIVATE BOUNDARY
+            AZURE CLOUD · rg-ngoal-cloud · eastasia (vm-ngoal)
           </text>
 
-          <!-- Connectors (drawn before nodes) -->
-          <!-- User -> Ingress -->
+          <!-- Docker Compose inner boundary -->
+          <rect
+            x="408"
+            y="50"
+            width="546"
+            height="248"
+            rx="6"
+            fill="#ffffff"
+            stroke="#9aa1b3"
+            stroke-width="1"
+            stroke-dasharray="4,3"
+          />
+          <text
+            x="420"
+            y="68"
+            font-family="Consolas, ui-monospace, monospace"
+            font-size="10"
+            fill="#5e6478"
+          >
+            DOCKER COMPOSE NETWORK (nội bộ, chỉ bind 127.0.0.1 cho Web/API)
+          </text>
+
+          <!-- Connectors -->
+          <!-- User -> Caddy/NSG -->
           <line
-            x1="160"
-            y1="152"
+            x1="168"
+            y1="158"
             x2="232"
-            y2="152"
+            y2="158"
             stroke="#bf4520"
             stroke-width="2"
             marker-end="url(#arrow-accent)"
           />
-          <rect x="166" y="128" width="60" height="16" rx="2" fill="#ffffff" />
+          <rect x="172" y="135" width="58" height="16" rx="2" fill="#ffffff" />
           <text
-            x="196"
-            y="140"
+            x="201"
+            y="147"
             text-anchor="middle"
             font-family="Consolas, ui-monospace, monospace"
             font-size="10"
@@ -167,60 +198,81 @@
             HTTPS 443
           </text>
 
-          <!-- Ingress -> Web -->
+          <!-- GitHub Actions -> VM (SSH Deploy) -->
           <path
-            d="M368,140 L404,140 L404,112 L440,112"
+            d="M96,312 L96,348 L298,348 L298,200"
             fill="none"
-            stroke="#1f5f99"
+            stroke="#1b7a4b"
             stroke-width="1.5"
-            marker-end="url(#arrow-link)"
+            stroke-dasharray="5,4"
+            marker-end="url(#arrow-ok)"
           />
-          <rect x="378" y="88" width="52" height="16" rx="2" fill="#f5f5f5" />
+          <rect x="148" y="330" width="108" height="16" rx="2" fill="#ffffff" />
           <text
-            x="404"
-            y="100"
+            x="202"
+            y="342"
             text-anchor="middle"
             font-family="Consolas, ui-monospace, monospace"
             font-size="10"
-            fill="#1f5f99"
+            fill="#1b7a4b"
           >
-            HTTP 3001
+            GHCR / SSH :22
           </text>
 
-          <!-- Ingress -> API -->
+          <!-- Caddy -> Web -->
           <path
-            d="M368,164 L404,164 L404,228 L440,228"
+            d="M368,144 L396,144 L396,120 L428,120"
             fill="none"
             stroke="#1f5f99"
-            stroke-width="1.5"
+            stroke-width="1.6"
             marker-end="url(#arrow-link)"
           />
-          <rect x="378" y="204" width="52" height="16" rx="2" fill="#f5f5f5" />
+          <rect x="374" y="96" width="56" height="15" rx="2" fill="#f5f5f5" />
           <text
-            x="404"
-            y="216"
+            x="402"
+            y="107"
             text-anchor="middle"
             font-family="Consolas, ui-monospace, monospace"
             font-size="10"
             fill="#1f5f99"
           >
-            HTTP 3010
+            :3001
+          </text>
+
+          <!-- Caddy -> API -->
+          <path
+            d="M368,172 L396,172 L396,232 L428,232"
+            fill="none"
+            stroke="#1f5f99"
+            stroke-width="1.6"
+            marker-end="url(#arrow-link)"
+          />
+          <rect x="374" y="206" width="56" height="15" rx="2" fill="#f5f5f5" />
+          <text
+            x="402"
+            y="217"
+            text-anchor="middle"
+            font-family="Consolas, ui-monospace, monospace"
+            font-size="10"
+            fill="#1f5f99"
+          >
+            :3010
           </text>
 
           <!-- Web -> API -->
           <line
-            x1="516"
-            y1="148"
-            x2="516"
-            y2="192"
+            x1="510"
+            y1="156"
+            x2="510"
+            y2="196"
             stroke="#5e6478"
             stroke-width="1.5"
             marker-end="url(#arrow)"
           />
-          <rect x="524" y="162" width="54" height="16" rx="2" fill="#f5f5f5" />
+          <rect x="518" y="168" width="54" height="15" rx="2" fill="#ffffff" />
           <text
-            x="551"
-            y="174"
+            x="545"
+            y="179"
             text-anchor="middle"
             font-family="Consolas, ui-monospace, monospace"
             font-size="10"
@@ -232,85 +284,106 @@
           <!-- API -> PostgreSQL -->
           <line
             x1="592"
-            y1="228"
-            x2="704"
-            y2="228"
+            y1="236"
+            x2="720"
+            y2="236"
             stroke="#bf4520"
             stroke-width="2"
             marker-end="url(#arrow-accent)"
           />
-          <rect x="614" y="204" width="68" height="16" rx="2" fill="#f5f5f5" />
+          <!-- API -> RustFS/MinIO -->
+          <path
+            d="M592,216 L632,216 L632,120 L720,120"
+            fill="none"
+            stroke="#1f5f99"
+            stroke-width="1.5"
+            marker-end="url(#arrow-link)"
+          />
+          <rect x="646" y="102" width="60" height="15" rx="2" fill="#ffffff" />
           <text
-            x="648"
-            y="216"
+            x="676"
+            y="113"
+            text-anchor="middle"
+            font-family="Consolas, ui-monospace, monospace"
+            font-size="10"
+            fill="#1f5f99"
+          >
+            S3 :9000
+          </text>
+          <rect x="640" y="218" width="68" height="15" rx="2" fill="#ffffff" />
+          <text
+            x="674"
+            y="229"
             text-anchor="middle"
             font-family="Consolas, ui-monospace, monospace"
             font-size="10"
             fill="#bf4520"
           >
-            SQL / TLS
+            SQL :5432
           </text>
 
           <!-- PostgreSQL -> Backup -->
           <line
-            x1="800"
-            y1="192"
-            x2="800"
-            y2="148"
+            x1="825"
+            y1="270"
+            x2="825"
+            y2="314"
             stroke="#5e6478"
             stroke-width="1.5"
             stroke-dasharray="5,4"
             marker-end="url(#arrow)"
           />
-          <rect x="808" y="162" width="68" height="16" rx="2" fill="#f5f5f5" />
+          <rect x="833" y="284" width="64" height="15" rx="2" fill="#f5f5f5" />
           <text
-            x="842"
-            y="174"
+            x="865"
+            y="295"
             text-anchor="middle"
             font-family="Consolas, ui-monospace, monospace"
-            font-size="10"
+            font-size="9"
             fill="#5e6478"
           >
             PG_DUMP
           </text>
 
-          <!-- API -> Observability -->
-          <path
-            d="M516,264 L516,304 L592,304"
-            fill="none"
+          <!-- API/VM -> Observability -->
+          <line
+            x1="510"
+            y1="270"
+            x2="510"
+            y2="314"
             stroke="#5e6478"
             stroke-width="1.5"
             stroke-dasharray="5,4"
             marker-end="url(#arrow)"
           />
-          <rect x="444" y="278" width="64" height="16" rx="2" fill="#f5f5f5" />
+          <rect x="518" y="284" width="76" height="15" rx="2" fill="#f5f5f5" />
           <text
-            x="476"
-            y="290"
+            x="556"
+            y="295"
             text-anchor="middle"
             font-family="Consolas, ui-monospace, monospace"
-            font-size="10"
+            font-size="9"
             fill="#5e6478"
           >
-            LOGS/CPU
+            LOGS / CPU
           </text>
 
           <!-- Nodes -->
           <!-- User -->
           <rect
             x="24"
-            y="116"
-            width="136"
-            height="72"
+            y="120"
+            width="144"
+            height="76"
             rx="6"
             fill="#ffffff"
             stroke="#2d3142"
             stroke-width="1.5"
           />
-          <rect x="36" y="126" width="44" height="14" rx="2" fill="#f5f5f5" stroke="#d5d8e0" />
+          <rect x="36" y="130" width="44" height="14" rx="2" fill="#f5f5f5" stroke="#d5d8e0" />
           <text
             x="58"
-            y="136"
+            y="140"
             text-anchor="middle"
             font-family="Consolas, ui-monospace, monospace"
             font-size="9"
@@ -320,7 +393,7 @@
           </text>
           <text
             x="36"
-            y="158"
+            y="162"
             font-family="Segoe UI, system-ui, sans-serif"
             font-size="13"
             font-weight="600"
@@ -330,7 +403,7 @@
           </text>
           <text
             x="36"
-            y="174"
+            y="179"
             font-family="Consolas, ui-monospace, monospace"
             font-size="10"
             fill="#5e6478"
@@ -338,21 +411,63 @@
             Người dùng / GV
           </text>
 
-          <!-- Ingress / Firewall -->
+          <!-- GitHub Actions -->
+          <rect
+            x="24"
+            y="236"
+            width="144"
+            height="76"
+            rx="6"
+            fill="#e8f5ee"
+            stroke="#1b7a4b"
+            stroke-width="1.5"
+          />
+          <rect x="36" y="246" width="44" height="14" rx="2" fill="#ffffff" stroke="#1b7a4b" />
+          <text
+            x="58"
+            y="256"
+            text-anchor="middle"
+            font-family="Consolas, ui-monospace, monospace"
+            font-size="9"
+            fill="#1b7a4b"
+          >
+            CI/CD
+          </text>
+          <text
+            x="36"
+            y="278"
+            font-family="Segoe UI, system-ui, sans-serif"
+            font-size="13"
+            font-weight="600"
+            fill="#2d3142"
+          >
+            GitHub Actions
+          </text>
+          <text
+            x="36"
+            y="295"
+            font-family="Consolas, ui-monospace, monospace"
+            font-size="10"
+            fill="#5e6478"
+          >
+            ci.yml · deploy.yml
+          </text>
+
+          <!-- Ingress: Caddy + NSG -->
           <rect
             x="232"
-            y="116"
+            y="120"
             width="136"
-            height="72"
+            height="76"
             rx="6"
             fill="#faeae5"
             stroke="#bf4520"
             stroke-width="1.5"
           />
-          <rect x="244" y="126" width="52" height="14" rx="2" fill="#ffffff" stroke="#bf4520" />
+          <rect x="244" y="130" width="52" height="14" rx="2" fill="#ffffff" stroke="#bf4520" />
           <text
             x="270"
-            y="136"
+            y="140"
             text-anchor="middle"
             font-family="Consolas, ui-monospace, monospace"
             font-size="9"
@@ -362,39 +477,39 @@
           </text>
           <text
             x="244"
-            y="158"
+            y="162"
             font-family="Segoe UI, system-ui, sans-serif"
             font-size="13"
             font-weight="600"
             fill="#2d3142"
           >
-            Proxy &amp; NSG
+            Caddy &amp; NSG
           </text>
           <text
             x="244"
-            y="174"
+            y="179"
             font-family="Consolas, ui-monospace, monospace"
             font-size="10"
             fill="#5e6478"
           >
-            Chỉ mở 80 / 443
+            TLS 80/443 · SSH 22
           </text>
 
           <!-- Web -->
           <rect
-            x="440"
-            y="76"
-            width="152"
+            x="428"
+            y="84"
+            width="164"
             height="72"
             rx="6"
             fill="#ffffff"
             stroke="#2d3142"
             stroke-width="1.5"
           />
-          <rect x="452" y="86" width="44" height="14" rx="2" fill="#f5f5f5" stroke="#d5d8e0" />
+          <rect x="440" y="94" width="44" height="14" rx="2" fill="#f5f5f5" stroke="#d5d8e0" />
           <text
-            x="474"
-            y="96"
+            x="462"
+            y="104"
             text-anchor="middle"
             font-family="Consolas, ui-monospace, monospace"
             font-size="9"
@@ -403,8 +518,8 @@
             WEB
           </text>
           <text
-            x="452"
-            y="118"
+            x="440"
+            y="126"
             font-family="Segoe UI, system-ui, sans-serif"
             font-size="13"
             font-weight="600"
@@ -413,8 +528,8 @@
             nGoal Web
           </text>
           <text
-            x="452"
-            y="134"
+            x="440"
+            y="142"
             font-family="Consolas, ui-monospace, monospace"
             font-size="10"
             fill="#5e6478"
@@ -424,19 +539,19 @@
 
           <!-- API -->
           <rect
-            x="440"
-            y="192"
-            width="152"
-            height="72"
+            x="428"
+            y="196"
+            width="164"
+            height="74"
             rx="6"
             fill="#faeae5"
             stroke="#bf4520"
             stroke-width="1.5"
           />
-          <rect x="452" y="202" width="44" height="14" rx="2" fill="#ffffff" stroke="#bf4520" />
+          <rect x="440" y="206" width="44" height="14" rx="2" fill="#ffffff" stroke="#bf4520" />
           <text
-            x="474"
-            y="212"
+            x="462"
+            y="216"
             text-anchor="middle"
             font-family="Consolas, ui-monospace, monospace"
             font-size="9"
@@ -445,8 +560,8 @@
             API
           </text>
           <text
-            x="452"
-            y="234"
+            x="440"
+            y="238"
             font-family="Segoe UI, system-ui, sans-serif"
             font-size="13"
             font-weight="600"
@@ -455,8 +570,8 @@
             nGoal API
           </text>
           <text
-            x="452"
-            y="250"
+            x="440"
+            y="255"
             font-family="Consolas, ui-monospace, monospace"
             font-size="10"
             fill="#5e6478"
@@ -464,21 +579,63 @@
             Bun/Elysia · /health
           </text>
 
+          <!-- RustFS / MinIO -->
+          <rect
+            x="720"
+            y="84"
+            width="210"
+            height="72"
+            rx="6"
+            fill="#ffffff"
+            stroke="#1f5f99"
+            stroke-width="1.5"
+          />
+          <rect x="732" y="94" width="60" height="14" rx="2" fill="#f5f5f5" stroke="#d5d8e0" />
+          <text
+            x="762"
+            y="104"
+            text-anchor="middle"
+            font-family="Consolas, ui-monospace, monospace"
+            font-size="9"
+            fill="#1f5f99"
+          >
+            STORAGE
+          </text>
+          <text
+            x="732"
+            y="126"
+            font-family="Segoe UI, system-ui, sans-serif"
+            font-size="13"
+            font-weight="600"
+            fill="#2d3142"
+          >
+            RustFS (MinIO S3)
+          </text>
+          <text
+            x="732"
+            y="142"
+            font-family="Consolas, ui-monospace, monospace"
+            font-size="10"
+            fill="#5e6478"
+          >
+            minio-data · :9000 nội bộ
+          </text>
+
           <!-- PostgreSQL -->
           <rect
-            x="704"
-            y="192"
-            width="192"
-            height="72"
+            x="720"
+            y="196"
+            width="210"
+            height="74"
             rx="6"
             fill="#ffffff"
             stroke="#2d3142"
             stroke-width="1.5"
           />
-          <rect x="716" y="202" width="60" height="14" rx="2" fill="#f5f5f5" stroke="#d5d8e0" />
+          <rect x="732" y="206" width="60" height="14" rx="2" fill="#f5f5f5" stroke="#d5d8e0" />
           <text
-            x="746"
-            y="212"
+            x="762"
+            y="216"
             text-anchor="middle"
             font-family="Consolas, ui-monospace, monospace"
             font-size="9"
@@ -487,8 +644,8 @@
             DATABASE
           </text>
           <text
-            x="716"
-            y="234"
+            x="732"
+            y="238"
             font-family="Segoe UI, system-ui, sans-serif"
             font-size="13"
             font-weight="600"
@@ -497,31 +654,64 @@
             PostgreSQL 17
           </text>
           <text
-            x="716"
-            y="250"
+            x="732"
+            y="255"
             font-family="Consolas, ui-monospace, monospace"
             font-size="10"
             fill="#5e6478"
           >
-            role: ngoal · :5432
+            postgres-data · 127.0.0.1:5432
+          </text>
+
+          <!-- Observability & Cost -->
+          <rect
+            x="408"
+            y="314"
+            width="290"
+            height="60"
+            rx="6"
+            fill="#ffffff"
+            stroke="#2d3142"
+            stroke-width="1.5"
+          />
+          <rect x="420" y="324" width="110" height="14" rx="2" fill="#f5f5f5" stroke="#d5d8e0" />
+          <text
+            x="475"
+            y="334"
+            text-anchor="middle"
+            font-family="Consolas, ui-monospace, monospace"
+            font-size="9"
+            fill="#5e6478"
+          >
+            OBSERVABILITY &amp; COST
+          </text>
+          <text
+            x="420"
+            y="356"
+            font-family="Segoe UI, system-ui, sans-serif"
+            font-size="13"
+            font-weight="600"
+            fill="#2d3142"
+          >
+            Azure Monitor, Logs &amp; Budget Alert
           </text>
 
           <!-- Backup -->
           <rect
-            x="704"
-            y="76"
-            width="192"
-            height="72"
+            x="720"
+            y="314"
+            width="210"
+            height="60"
             rx="6"
             fill="#ffffff"
             stroke="#5e6478"
             stroke-width="1.5"
             stroke-dasharray="5,4"
           />
-          <rect x="716" y="86" width="52" height="14" rx="2" fill="#f5f5f5" stroke="#d5d8e0" />
+          <rect x="732" y="324" width="52" height="14" rx="2" fill="#f5f5f5" stroke="#d5d8e0" />
           <text
-            x="742"
-            y="96"
+            x="758"
+            y="334"
             text-anchor="middle"
             font-family="Consolas, ui-monospace, monospace"
             font-size="9"
@@ -530,72 +720,30 @@
             BACKUP
           </text>
           <text
-            x="716"
-            y="118"
+            x="732"
+            y="356"
             font-family="Segoe UI, system-ui, sans-serif"
             font-size="13"
             font-weight="600"
             fill="#2d3142"
           >
-            Kho sao lưu
-          </text>
-          <text
-            x="716"
-            y="134"
-            font-family="Consolas, ui-monospace, monospace"
-            font-size="10"
-            fill="#5e6478"
-          >
-            Snapshot / *.dump
-          </text>
-
-          <!-- Observability -->
-          <rect
-            x="592"
-            y="280"
-            width="304"
-            height="56"
-            rx="6"
-            fill="#ffffff"
-            stroke="#2d3142"
-            stroke-width="1.5"
-          />
-          <rect x="604" y="290" width="84" height="14" rx="2" fill="#f5f5f5" stroke="#d5d8e0" />
-          <text
-            x="646"
-            y="300"
-            text-anchor="middle"
-            font-family="Consolas, ui-monospace, monospace"
-            font-size="9"
-            fill="#5e6478"
-          >
-            OBSERVABILITY
-          </text>
-          <text
-            x="698"
-            y="313"
-            font-family="Segoe UI, system-ui, sans-serif"
-            font-size="13"
-            font-weight="600"
-            fill="#2d3142"
-          >
-            Azure Monitor &amp; Logs
+            db-backups (pg_dump)
           </text>
 
           <!-- Legend strip -->
-          <line x1="24" y1="384" x2="936" y2="384" stroke="#d5d8e0" stroke-width="1" />
+          <line x1="24" y1="414" x2="976" y2="414" stroke="#d5d8e0" stroke-width="1" />
           <line
             x1="24"
-            y1="408"
+            y1="440"
             x2="64"
-            y2="408"
+            y2="440"
             stroke="#bf4520"
             stroke-width="2"
             marker-end="url(#arrow-accent)"
           />
           <text
             x="72"
-            y="412"
+            y="444"
             font-family="Consolas, ui-monospace, monospace"
             font-size="11"
             fill="#5e6478"
@@ -604,49 +752,69 @@
           </text>
           <line
             x1="276"
-            y1="408"
+            y1="440"
             x2="316"
-            y2="408"
+            y2="440"
             stroke="#1f5f99"
-            stroke-width="1.5"
+            stroke-width="1.6"
             marker-end="url(#arrow-link)"
           />
           <text
             x="324"
-            y="412"
+            y="444"
             font-family="Consolas, ui-monospace, monospace"
             font-size="11"
             fill="#5e6478"
           >
-            Định tuyến HTTP nội bộ
+            Định tuyến nội bộ (HTTP / S3)
           </text>
           <line
-            x1="516"
-            y1="408"
-            x2="556"
-            y2="408"
+            x1="548"
+            y1="440"
+            x2="588"
+            y2="440"
             stroke="#5e6478"
             stroke-width="1.5"
             stroke-dasharray="5,4"
             marker-end="url(#arrow)"
           />
           <text
-            x="564"
-            y="412"
+            x="596"
+            y="444"
             font-family="Consolas, ui-monospace, monospace"
             font-size="11"
             fill="#5e6478"
           >
-            Async / Backup / Giám sát
+            Backup / Giám sát
+          </text>
+          <line
+            x1="744"
+            y1="440"
+            x2="784"
+            y2="440"
+            stroke="#1b7a4b"
+            stroke-width="1.5"
+            stroke-dasharray="5,4"
+            marker-end="url(#arrow-ok)"
+          />
+          <text
+            x="792"
+            y="444"
+            font-family="Consolas, ui-monospace, monospace"
+            font-size="11"
+            fill="#5e6478"
+          >
+            CI/CD (GitHub Actions)
           </text>
         </svg>
       </div>
 
       <p class="note">
         <strong>Bảo mật:</strong> Mật khẩu DB, <code>BETTER_AUTH_SECRET</code> và
-        <code>APP_ENCRYPTION_KEY</code> chỉ lưu trong biến môi trường / Azure secret, không gửi
-        xuống trình duyệt và không commit lên Git. Cổng <code>5432</code> không mở ra Internet công
-        cộng.
+        <code>APP_ENCRYPTION_KEY</code> chỉ lưu trong file <code>.env</code> trên máy chủ (không
+        commit lên Git). Cổng <code>5432</code> (PostgreSQL), <code>9000/9001</code> (RustFS),
+        <code>3001</code> (Web) và <code>3010</code> (API) không mở ra Internet công cộng; chỉ mở
+        <code>80</code>/<code>443</code> qua Caddy và <code>22</code> giới hạn IP quản trị trên NSG.
       </p>
     </div>
   </body>

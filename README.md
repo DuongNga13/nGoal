@@ -22,17 +22,27 @@
 ## Tổng quan & thành viên nhóm
 
 - **Repository nhóm:** `https://github.com/DuongNga13/nGoal`
-- **Phiên bản (tag):** `v1.0`
-- **Nền tảng Cloud mục tiêu:** Microsoft Azure (region `southeastasia` — Singapore)
-- **Tài liệu kèm theo:** [`docs/architecture.html`](docs/architecture.html) · [`docs/test-results.md`](docs/test-results.md)
+- **Phiên bản (tag):** `v1.1` *(cập nhật từ `v1.0`)*
+- **URL ứng dụng (Live Web):** [`https://23-100-91-186.sslip.io`](https://23-100-91-186.sslip.io)
+- **URL API (Live API):** [`https://api.23-100-91-186.sslip.io`](https://api.23-100-91-186.sslip.io)
+- **Healthcheck endpoint:** [`https://api.23-100-91-186.sslip.io/health`](https://api.23-100-91-186.sslip.io/health)
+- **Tài khoản demo:** `demo@ngoal.test` *(mật khẩu được cung cấp trong biểu mẫu nộp bài hoặc qua biến `DEMO_PASSWORD` khi chạy `bun run db:seed`)*
+- **Nền tảng Cloud thực tế:** Microsoft Azure (region `eastasia` — chọn do độ trễ thấp tới Việt Nam và khả dụng quota `Standard_B2als_v2` trên gói Azure for Students; IP tĩnh `23.100.91.186`, Resource Group `rg-ngoal-cloud`, VM `vm-ngoal`)
+- **Tài liệu kèm theo:** [`docs/architecture.html`](docs/architecture.html) · [`docs/architecture.png`](docs/architecture.png) · [`docs/test-results.md`](docs/test-results.md)
 
-| STT | Họ và tên | MSSV | Vai trò chính |
-| --- | --- | --- | --- |
-| 1 | Trần Thu Phương | `24110261` | GitHub / CI/CD, QA (T1–T7), Tài liệu & Báo cáo |
-| 2 | Phùng Thị Ngọc Bích | `24110381` | Backend / API & Bảo mật (`apps/api`, `/health`, `.env`) |
-| 3 | Lê Phương Thảo | `24110912` | Database (`PostgreSQL`, schema, backup/restore, index) |
-| 4 | Đỗ Thị Phương Linh | `24110319` | Frontend & Demo (`apps/web`, dữ liệu mẫu, video demo) |
-| 5 | Dương Thị Nga | `24110255` | Trưởng nhóm & Cloud / DevOps (Azure, NSG, Monitoring) |
+| STT | Họ và tên | MSSV | Vai trò chính | Tỷ lệ đóng góp |
+| --- | --- | --- | --- | :---: |
+| 1 | Trần Thu Phương | `24110261` | GitHub / CI/CD, QA (T1–T7), Tài liệu & Báo cáo | 20% |
+| 2 | Phùng Thị Ngọc Bích | `24110381` | Backend / API & Bảo mật (`apps/api`, `/health`, `.env`) | 20% |
+| 3 | Lê Phương Thảo | `24110912` | Database (`PostgreSQL`, schema, backup/restore, index) | 20% |
+| 4 | Đỗ Thị Phương Linh | `24110319` | Frontend & Demo (`apps/web`, dữ liệu mẫu, video demo) | 20% |
+| 5 | Dương Thị Nga | `24110255` | Trưởng nhóm & Cloud / DevOps (Azure, NSG, Monitoring) | 20% |
+
+> *(Lưu ý: Nhóm có thể điều chỉnh lại tỷ lệ đóng góp thực tế trước khi nộp bài.)*
+
+## Sơ đồ kiến trúc
+
+![Kiến trúc triển khai nGoal trên Microsoft Azure](docs/architecture.png)
 
 ---
 
@@ -55,7 +65,8 @@
 | Backend (`apps/api`) | Bun, Elysia, Drizzle ORM, Better Auth |
 | Cơ sở dữ liệu & lưu trữ | PostgreSQL 17, RustFS (object storage chuẩn S3, tùy chọn cho file đính kèm) |
 | Đóng gói | Docker Compose, Dockerfile multi-stage Alpine |
-| Cloud (mục tiêu) | Microsoft Azure VM (`Standard_B2s`, Ubuntu 24.04), NSG (chỉ mở `80`/`443` và `22` giới hạn IP), Caddy HTTPS, Azure Monitor & Budget Alert |
+| Cloud (thực tế) | Microsoft Azure VM (`Standard_B2als_v2`, 2 vCPU / 4 GB RAM, Ubuntu 24.04, region `eastasia`), NSG (chỉ mở `80`/`443` và `22` giới hạn IP), Caddy HTTPS (Let's Encrypt), Azure Monitor & Budget Alert |
+| Hạ tầng (IaC) | Terraform (`infra/`) mô tả Resource Group, VNet, Subnet, NSG, Public IP và Linux VM |
 | CI/CD | GitHub Actions ([`ci.yml`](.github/workflows/ci.yml), [`deploy.yml`](.github/workflows/deploy.yml)) |
 
 ---
@@ -109,9 +120,17 @@ nGoal/
 │   ├── web-push-keys.ts              # Sinh khóa Web Push (VAPID)
 │   ├── agents-md.test.ts             # Kiểm thử cấu trúc hướng dẫn
 │   └── env-file.test.ts              # Kiểm thử xử lý .env
+├── deploy/
+│   └── Caddyfile                     # Cấu hình reverse proxy Caddy (HTTPS tự động cho Web & API)
+├── infra/                            # Infrastructure as Code bằng Terraform (Azure)
+│   ├── main.tf
+│   ├── variables.tf
+│   └── outputs.tf
 ├── docs/                             # Tài liệu nộp môn học
-│   ├── architecture.html             # Sơ đồ kiến trúc nGoal trên Microsoft Azure
-│   └── test-results.md               # Kết quả kiểm thử Pha 1 & khung T1–T7 / Cloud Database
+│   ├── architecture.html             # Sơ đồ kiến trúc nGoal trên Microsoft Azure (SVG/HTML)
+│   ├── architecture.png              # Ảnh sơ đồ kiến trúc để nhúng README / báo cáo
+│   ├── evidence/                     # Ảnh chụp minh chứng kiểm thử & vận hành
+│   └── test-results.md               # Kết quả kiểm thử T1–T7, Cloud DB & Load test
 ├── .dockerignore                     # Loại trừ file thừa/nhạy cảm khi build Docker image
 ├── .editorconfig                     # Quy chuẩn định dạng editor
 ├── .env.example                      # Mẫu biến môi trường ở thư mục gốc
@@ -191,21 +210,22 @@ docker build -f apps/web/Dockerfile -t ngoal-web:v1.0 .
 
 ## Triển khai lên Microsoft Azure
 
-1. **Tạo Resource Group (region `southeastasia` — Singapore) và VM Ubuntu 24.04:**
+1. **Tạo Resource Group (region `eastasia`) và VM Ubuntu 24.04:**
    ```bash
    az login
-   az group create --name rg-ngoal-cloud --location southeastasia
+   az group create --name rg-ngoal-cloud --location eastasia
    az vm create \
      --resource-group rg-ngoal-cloud \
      --name vm-ngoal \
      --image Ubuntu2404 \
-     --size Standard_B2s \
+     --size Standard_B2als_v2 \
      --admin-username azureuser \
      --generate-ssh-keys
    ```
-2. **Bảo mật mạng (NSG):** chỉ mở cổng `80`, `443` và `22` (giới hạn Source IP về IP nhóm). Không mở `5432`, `3001`, `3010` ra `0.0.0.0/0`.
+   *(Hoặc khởi tạo toàn bộ hạ tầng tự động bằng Terraform trong thư mục [`infra/`](infra/).)*
+2. **Bảo mật mạng (NSG):** chỉ mở cổng `80`, `443` và `22` (giới hạn Source IP về IP nhóm). Không mở `5432`, `3001`, `3010` ra `0.0.0.0/0`. Trong [`docker-compose.yml`](docker-compose.yml), cổng của `api` và `web` mặc định bind về `127.0.0.1`.
 3. **Chạy ứng dụng trên VM:** SSH vào VM, cài Docker & Caddy, clone repo, cấu hình `.env` với domain và secret mới, sau đó chạy `docker compose up -d --build`.
-4. **Cấu hình HTTPS (Caddy):** reverse proxy domain Web về `127.0.0.1:3001` và domain API về `127.0.0.1:3010`.
+4. **Cấu hình HTTPS (Caddy):** sao chép [`deploy/Caddyfile`](deploy/Caddyfile) vào `/etc/caddy/Caddyfile`, thay domain của bạn rồi chạy `sudo systemctl reload caddy` để Caddy tự cấp chứng chỉ Let's Encrypt cho Web (`127.0.0.1:3001`) và API (`127.0.0.1:3010`).
 5. **Giám sát & chi phí:** bật MFA trên tài khoản Azure, theo dõi CPU/RAM qua **Azure Monitor** và tạo **Budget Alert** trong Cost Management.
 
 ### Tích hợp GitHub OAuth (tùy chọn)
@@ -230,6 +250,10 @@ docker build -f apps/web/Dockerfile -t ngoal-web:v1.0 .
 - **Xem log container:**
   ```bash
   docker compose logs -f api web
+  ```
+- **Kiểm thử tải (Load test nhẹ):**
+  ```bash
+  bun run scripts/load-test.ts
   ```
 - **Sao lưu & khôi phục PostgreSQL:**
   ```bash

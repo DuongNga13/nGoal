@@ -1,0 +1,16 @@
+# Mẫu cấu hình Caddy Reverse Proxy & HTTPS tự động (Let's Encrypt) cho nGoal.
+# Cài đặt trên Azure VM:
+#   sudo cp deploy/Caddyfile /etc/caddy/Caddyfile
+#   sudo systemctl reload caddy
+#
+# Thay thế 23-100-91-186.sslip.io bằng tên miền hoặc sslip.io tương ứng với IP VM của bạn.
+
+23-100-91-186.sslip.io {
+	encode gzip zstd
+	reverse_proxy 127.0.0.1:3001
+}
+
+api.23-100-91-186.sslip.io {
+	encode gzip zstd
+	reverse_proxy 127.0.0.1:3010
+}

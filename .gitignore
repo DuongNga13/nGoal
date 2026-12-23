@@ -38,6 +38,12 @@ yarn-error.log*
 coverage
 .playwright-mcp
 
+# terraform state & local secrets
+infra/.terraform/
+infra/*.tfstate
+infra/*.tfstate.*
+infra/terraform.tfvars
+
 # typescript incremental build cache
 *.tsbuildinfo
 
@@ -71,6 +77,12 @@ docker-compose.test.yml
 /charts/
 docs/*
 !docs/architecture.html
+!docs/architecture.png
 !docs/test-results.md
+!docs/presentation.html
+!docs/video-demo-script.md
+!docs/bao-cao-ngoal-final.md
+!docs/evidence/
+!docs/evidence/**
 assets/
 
