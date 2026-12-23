@@ -17,3 +17,5 @@ Nhánh này **chỉ chứa tài liệu đọc và thuyết trình** (đã tách 
 - **Mã nguồn (nhánh \main\, tag \1.1\):** https://github.com/DuongNga13/nGoal/tree/main
 
 - **[giai-thich-kien-truc-architecture.md](giai-thich-kien-truc-architecture.md)** — Giải thích chi tiết sơ đồ kiến trúc 4 lớp, 4 luồng request, bản đồ cổng mạng (Port Map) và hướng mở rộng production.
+
+- **[huong-dan-tung-buoc-trien-khai.md](huong-dan-tung-buoc-trien-khai.md)** — Hướng dẫn triển khai từng bước (step-by-step) kèm lệnh và ảnh minh họa thực tế từ chuẩn bị, Azure VM, Docker/Caddy, T1–T7, SSH Tunnel DB, Monitoring, Budget Alert đến dọn tài nguyên.
