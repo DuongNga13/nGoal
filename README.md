@@ -136,11 +136,11 @@ VERSION=latest
 
 | STT | Họ và tên | MSSV | Vai trò chính |
 | --- | --- | --- | --- |
-| 1 | Trần Thu Phương | `24110261` | Trưởng nhóm & Cloud / DevOps (Azure, NSG, Monitoring) |
+| 1 | Trần Thu Phương | `24110261` | GitHub / CI/CD, QA (T1–T7), Tài liệu & Báo cáo |
 | 2 | Phùng Thị Ngọc Bích | `24110381` | Backend / API & Bảo mật (`apps/api`, `/health`, `.env`) |
 | 3 | Lê Phương Thảo | `24110912` | Database (`PostgreSQL`, schema, backup/restore, index) |
 | 4 | Đỗ Thị Phương Linh | `24110319` | Frontend & Demo (`apps/web`, dữ liệu mẫu, video demo) |
-| 5 | Dương Thị Nga | `24110255` | GitHub / CI/CD, QA (T1–T7), Tài liệu & Báo cáo |
+| 5 | Dương Thị Nga | `24110255` | Trưởng nhóm & Cloud / DevOps (Azure, NSG, Monitoring) |
 
 ### Healthcheck & dữ liệu mẫu cho giảng viên
 
