@@ -38,16 +38,48 @@ Mở `.env` và điền các biến bí mật (`POSTGRES_PASSWORD`, `BETTER_AUTH
 
 ---
 
-## Giai đoạn 2 — Chạy và kiểm tra trên máy cá nhân
+## Giai đoạn 2 — Đóng gói ứng dụng bằng Docker (Multi-stage & Docker Compose)
 
-### Bước 2.1. Khởi chạy stack Docker Compose cục bộ
+Mục tiêu của giai đoạn này là hiểu rõ cách đóng gói hai dịch vụ `api` và `web` thành image nhỏ gọn, an toàn và có thể build/chạy nhất quán trên mọi máy. Cả hai Dockerfile đều build từ **thư mục gốc của monorepo** (build context `.`).
+
+### Bước 2.1. Kiểm tra `.dockerignore`
+Trước khi build, kiểm tra tệp `.dockerignore` để đảm bảo Docker không copy `node_modules`, `.env`, `.git`, file log hoặc file dump vào image. Việc này giúp tăng tốc build và ngăn chặn rò rỉ bí mật vào layer image.
+
+### Bước 2.2. Hiểu cấu trúc `apps/api/Dockerfile` (3 stage)
+1. **Stage `base` (`oven/bun:1.4.4-alpine`):** làm nền có sẵn Bun runtime.
+2. **Stage `install`:** chỉ cài dependencies của workspace `api` (`bun install --frozen-lockfile --filter api --production`) và xóa bỏ các devDependencies dư thừa (`esbuild`, `drizzle-kit`, `tsx`) mà scanner bảo mật thường cảnh báo.
+3. **Stage `release` (`alpine:3.23`):** copy binary `bun` từ `base`, copy cây `node_modules` đã cài và mã nguồn; cài thêm `postgresql18-client` để lệnh `pg_dump` trước migration tương thích được cả PostgreSQL 17 lẫn 18.
+4. **Lệnh khởi chạy (`CMD`):** `bun run packages/db/src/migrate.ts && bun run apps/api/src/index.ts` (áp dụng migration trước khi mở cổng `3000`).
+
+### Bước 2.3. Hiểu cấu trúc `apps/web/Dockerfile` (4 stage)
+1. **Stage `base` và `install` (`oven/bun:1.4.4-alpine`):** cài dependencies cho workspace `web` (`--filter web`).
+2. **Stage `build`:** chạy `bun run build` để tạo bản **Next.js 16 `standalone`**. Các biến URL môi trường được đọc lúc khởi động (`runtimeEnv.ts`), không đóng cứng vào image nên một image dùng được cho mọi môi trường.
+3. **Stage `release` (`node:24-alpine`):** dùng Node thay cho Bun để tương thích cơ chế load external module của Turbopack; chủ động gỡ bỏ `npm`, `npx`, `corepack`, `yarn` để giảm dung lượng và loại bỏ lỗ hổng phụ thuộc không cần thiết. Chỉ copy `.next/standalone`, `.next/static` và `public`, chạy bằng `node apps/web/server.js` trên cổng `3001`.
+
+### Bước 2.4. Build image thủ công theo tag phiên bản (kiểm chứng độc lập)
+Thực thi từ thư mục gốc repository `nGoal`:
 ```bash
+docker build -f apps/api/Dockerfile -t ngoal-api:v1.1 .
+docker build -f apps/web/Dockerfile -t ngoal-web:v1.1 .
+docker images | grep ngoal
+```
+Kiểm tra nhanh image đã được gắn đúng tag `v1.1` và không chứa tệp `.env` bên trong.
+
+### Bước 2.5. Kiểm tra cấu hình và khởi chạy bằng `docker-compose.yml`
+```bash
+docker compose config --quiet
 docker compose up -d --build
 docker compose ps
 ```
+Những cấu hình bắt buộc cần nắm trong `docker-compose.yml`:
+- Quản lý 5 dịch vụ: `postgres`, `minio` (RustFS), `migrate`, `api`, `web`.
+- Gắn **named volume `postgres-data`** cho PostgreSQL để dữ liệu không mất khi xóa hoặc tạo lại container.
+- Khai báo `healthcheck`, giới hạn bộ nhớ (`mem_limit`) và xoay vòng log (`10m × 3 files`).
+- Bind cổng về **`127.0.0.1`** cho Web (`127.0.0.1:3001`), API (`127.0.0.1:3010`) và PostgreSQL (`127.0.0.1:5432`) để chỉ Caddy và SSH Tunnel truy cập được.
+
 Kết quả mong đợi: các dịch vụ `postgres`, `minio`, `api`, `web` ở trạng thái `Up (healthy)`; dịch vụ `migrate` chạy xong và thoát với mã `0`.
 
-### Bước 2.2. Nạp dữ liệu mẫu và kiểm tra
+### Bước 2.6. Nạp dữ liệu mẫu và kiểm tra cục bộ
 ```bash
 bun run scripts/seed-demo.ts
 curl http://127.0.0.1:3010/health
