@@ -125,6 +125,53 @@ VERSION=latest
 
 ---
 
+## Cloud Computing Coursework Information (VJU)
+
+- **Repository nhóm:** `https://github.com/DuongNga13/nGoal`
+- **Nền tảng Cloud mục tiêu:** Microsoft Azure
+- **Sơ đồ kiến trúc:** [`docs/architecture.html`](docs/architecture.html)
+- **Kết quả kiểm thử:** [`docs/test-results.md`](docs/test-results.md)
+
+### Thành viên nhóm & phân công vai trò
+
+| STT | Họ và tên | MSSV | Vai trò chính |
+| --- | --- | --- | --- |
+| 1 | Trần Thu Phương | `24110261` | Trưởng nhóm & Cloud / DevOps (Azure, NSG, Monitoring) |
+| 2 | Phùng Thị Ngọc Bích | `24110381` | Backend / API & Bảo mật (`apps/api`, `/health`, `.env`) |
+| 3 | Lê Phương Thảo | `24110912` | Database (`PostgreSQL`, schema, backup/restore, index) |
+| 4 | Đỗ Thị Phương Linh | `24110319` | Frontend & Demo (`apps/web`, dữ liệu mẫu, video demo) |
+| 5 | Dương Thị Nga | `24110255` | GitHub / CI/CD, QA (T1–T7), Tài liệu & Báo cáo |
+
+### Healthcheck & dữ liệu mẫu cho giảng viên
+
+- **Endpoint kiểm tra sức khỏe:** `GET <API_URL>/health` — kiểm tra kết nối PostgreSQL (`SELECT 1`), trả HTTP `200` khi khỏe và `503` khi mất kết nối DB.
+- **Tạo dữ liệu mẫu (idempotent):**
+  ```bash
+  bun run db:seed
+  ```
+  Tạo tài khoản demo `demo@ngoal.test` (mật khẩu cấu hình qua biến `DEMO_PASSWORD`), project **`CLD` (Cloud Computing Tasks)** và 8 công việc mẫu (gồm cả trạng thái chưa hoàn thành & đã hoàn thành, có hạn `due_date`).
+
+### Build Docker image theo phiên bản (`v1.0`)
+
+```bash
+docker build -f apps/api/Dockerfile -t ngoal-api:v1.0 .
+docker build -f apps/web/Dockerfile -t ngoal-web:v1.0 .
+```
+
+### Xem log, kiểm thử & dọn tài nguyên Azure
+
+- **Xem log local / Docker:** `docker compose logs -f api web`
+- **Kiểm tra trạng thái:** `curl -i <API_URL>/health`
+- **Triển khai & dọn tài nguyên Azure (sau khi chấm):**
+  - Toàn bộ tài nguyên Azure nên đặt trong cùng 1 Resource Group (ví dụ `rg-ngoal-cloud`).
+  - Sau khi chấm và sao lưu minh chứng, xóa toàn bộ tài nguyên tính phí bằng:
+    ```bash
+    az group delete --name rg-ngoal-cloud --yes --no-wait
+    ```
+  - Kiểm tra lại trên Azure Portal để đảm bảo không còn VM, database, IP tĩnh, disk hay snapshot phát sinh phí.
+
+---
+
 ## License
 
 Licensed under the **GNU Affero General Public License v3.0** (`AGPL-3.0-only`). See [LICENSE](LICENSE) for full terms.
@@ -133,4 +180,4 @@ Licensed under the **GNU Affero General Public License v3.0** (`AGPL-3.0-only`).
 
 ## Credits & Acknowledgments
 
-**nGoal** is an independent project forked from and built upon the open-source codebase of **It's a Plan** by [**croffasia**](https://github.com/croffasia/itsaplan) (licensed under `AGPL-3.0-only`). Huge thanks to the original authors and contributors for laying the architectural foundation.
+This repository (`DuongNga13/nGoal`) is forked/adapted for coursework from [**quanq026/ngoal**](https://github.com/quanq026/ngoal), which itself is built upon the open-source codebase of **It's a Plan** by [**croffasia**](https://github.com/croffasia/itsaplan) (licensed under `AGPL-3.0-only`). Huge thanks to the original authors and contributors for laying the architectural foundation.

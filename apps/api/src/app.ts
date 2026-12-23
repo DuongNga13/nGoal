@@ -11,6 +11,7 @@ import {
   getOidcLabel,
 } from '@repo/auth';
 import { db, hasConfiguredEmailProvider, user } from '@repo/db';
+import { sql } from 'drizzle-orm';
 import { cors } from '@elysiajs/cors';
 import { Elysia } from 'elysia';
 import { planner } from './planner';
@@ -158,6 +159,37 @@ export const app = new Elysia()
       description: 'Liveness probe: returns the api name and `status: "ok"`.',
     },
   })
+  // Dedicated readiness/health endpoint verifying PostgreSQL connectivity.
+  .get(
+    '/health',
+    async ({ set }) => {
+      try {
+        await db.execute(sql`SELECT 1`);
+        return {
+          status: 'ok',
+          service: 'ngoal-api',
+          database: 'ok',
+          timestamp: new Date().toISOString(),
+        };
+      } catch {
+        set.status = 503;
+        return {
+          status: 'error',
+          service: 'ngoal-api',
+          database: 'unreachable',
+          timestamp: new Date().toISOString(),
+        };
+      }
+    },
+    {
+      detail: {
+        tags: ['System'],
+        summary: 'Check API and database health',
+        description:
+          'Readiness probe: checks PostgreSQL connectivity (`SELECT 1`) and returns HTTP 200 when healthy or HTTP 503 when unreachable.',
+      },
+    },
+  )
   // Inbound repository webhook receiver (authenticated by its per-project secret).
   .use(gitWebhookRoutes)
   // Planner API: projects, issues, and their dependent entities.
