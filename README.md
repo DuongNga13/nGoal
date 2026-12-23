@@ -15,3 +15,5 @@ Nhánh này **chỉ chứa tài liệu đọc và thuyết trình** (đã tách 
 - **Web live (HTTPS):** https://23-100-91-186.sslip.io
 - **API /health:** https://api.23-100-91-186.sslip.io/health
 - **Mã nguồn (nhánh \main\, tag \1.1\):** https://github.com/DuongNga13/nGoal/tree/main
+
+- **[giai-thich-kien-truc-architecture.md](giai-thich-kien-truc-architecture.md)** — Giải thích chi tiết sơ đồ kiến trúc 4 lớp, 4 luồng request, bản đồ cổng mạng (Port Map) và hướng mở rộng production.
