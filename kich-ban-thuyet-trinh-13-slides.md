@@ -5,21 +5,21 @@ Tài liệu này cung cấp lời diễn giải chuyên sâu cho từng slide tr
 - Thời lượng khuyến nghị: 9–11 phút (có thể rút gọn còn 7 phút bằng cách lược bớt các ví dụ phụ).
 - Hệ thống minh chứng: `https://23-100-91-186.sslip.io` | API: `https://api.23-100-91-186.sslip.io/health` | Repository: `https://github.com/DuongNga13/nGoal` (tag `v1.1`).
 
-## Phân công trình bày
+## Phân công trình bày (liền mạch 1 lượt duy nhất mỗi thành viên)
 
-| Thứ tự | Thành viên | MSSV | Slide phụ trách | Phạm vi kỹ thuật |
-| :---: | --- | :---: | :---: | --- |
-| 1 | Dương Thị Nga | 24110255 | 1, 3, 4, 5, 11 | Hạ tầng Azure, mạng NSG, Caddy HTTPS, giám sát Metrics |
-| 2 | Đỗ Thị Phương Linh | 24110319 | 2, 6 (phần Web) | Yêu cầu chức năng và demo trực tiếp giao diện Web |
-| 3 | Phùng Thị Ngọc Bích | 24110381 | 5 (phần Docker/secret), 6 (phần API) | Đóng gói multi-stage, `/health`, bảo mật cấu hình |
-| 4 | Lê Phương Thảo | 24110912 | 8 | PostgreSQL 17.12, SSH Tunnel, giao dịch, EXPLAIN, sao lưu |
-| 5 | Trần Thu Phương | 24110261 | 7, 9, 10, 12, 13 | Kiểm thử T1–T7, kiểm thử tải, CI/CD, IaC, chi phí |
+| Lượt | Thành viên | MSSV | Slide phụ trách | Phạm vi kỹ thuật | Thời lượng |
+| :---: | --- | :---: | :---: | --- | :---: |
+| 1 | Đỗ Thị Phương Linh | 24110319 | 1 → 2 → 3 | Mở đầu, bài toán 7 chức năng và phân công nhóm | ~1p40 |
+| 2 | Dương Thị Nga | 24110255 | 4 → 5 | Kiến trúc Azure, Caddy HTTPS, NSG, Docker và bảo mật | ~1p55 |
+| 3 | Phùng Thị Ngọc Bích | 24110381 | 6 → 7 | Demo Web live, `/health`, kiểm thử T1–T7 và log API | ~1p50 |
+| 4 | Lê Phương Thảo | 24110912 | 8 → 9 | Thực nghiệm PostgreSQL 17.12 và kiểm thử tải | ~1p50 |
+| 5 | Trần Thu Phương | 24110261 | 10 → 11 → 12 → 13 | CI/CD, Terraform IaC, Azure Monitor, chi phí và kết thúc | ~1p55 |
 
 ---
 
 ## Slide 1 — Trang bìa
 
-**Người trình bày:** Dương Thị Nga | **Thời lượng:** khoảng 30 giây
+**Người trình bày:** Đỗ Thị Phương Linh | **Thời lượng:** khoảng 30 giây
 
 ### Trọng tâm cần làm rõ
 Xác lập ngay từ đầu rằng đây là một hệ thống đã được triển khai thực tế trên hạ tầng đám mây công khai có HTTPS hợp lệ, không dừng lại ở môi trường chạy thử cục bộ.
@@ -65,7 +65,7 @@ Ngoài ra, nhóm bổ sung hai hạng mục bắt buộc: endpoint `GET /health`
 
 ## Slide 3 — Phân công vai trò nhóm
 
-**Người trình bày:** Dương Thị Nga | **Thời lượng:** khoảng 30 giây
+**Người trình bày:** Đỗ Thị Phương Linh | **Thời lượng:** khoảng 30 giây
 
 ### Trọng tâm cần làm rõ
 Thể hiện sự phân chia trách nhiệm rõ ràng, cân bằng 20% mỗi thành viên và bao quát trọn vẹn vòng đời triển khai một hệ thống đám mây.
@@ -102,16 +102,14 @@ Hệ thống được triển khai tại region `eastasia` của Microsoft Azure
 
 ## Slide 5 — Bảo mật lớp mạng (NSG), Docker và Quản lý Secret
 
-**Người trình bày:** Dương Thị Nga (lớp mạng NSG) và Phùng Thị Ngọc Bích (lớp ứng dụng, Docker và secret) | **Thời lượng:** khoảng 1 phút
+**Người trình bày:** Dương Thị Nga | **Thời lượng:** khoảng 1 phút
 
 ### Trọng tâm cần làm rõ
 Làm rõ nguyên tắc phòng thủ theo chiều sâu (Defense in Depth) ở cả biên mạng Azure lẫn bên trong máy chủ, đồng thời thẳng thắn nêu hạn chế hiện tại của quy tắc SSH.
 
 ### Nội dung diễn giải chi tiết
-**Phần lớp mạng (Dương Thị Nga):**
-Ảnh chụp thực tế từ Azure Portal cho thấy `vm-ngoalNSG` chỉ áp dụng hai quy tắc cho phép đi vào: ưu tiên `1000` mở cổng `22` (TCP) cho SSH và ưu tiên `1010` mở cổng `80,443` cho Web/HTTPS. Quy tắc mặc định `65500 DenyAllInBound` chặn toàn bộ các cổng còn lại như `3001`, `3010`, `5432`, `9000` và `9001`. Nhóm ghi nhận rõ hạn chế thực tế là cổng `22` hiện đang đặt `Source: Any` để thuận tiện kết nối từ nhiều mạng khác nhau trong quá trình phát triển và chấm bài; trong môi trường vận hành chính thức, quy tắc này cần được thu hẹp về dải IP quản trị cố định hoặc thay thế bằng Azure Bastion/VPN.
+Ở lớp mạng bên ngoài, ảnh chụp thực tế từ Azure Portal cho thấy `vm-ngoalNSG` chỉ áp dụng hai quy tắc cho phép đi vào: ưu tiên `1000` mở cổng `22` (TCP) cho SSH và ưu tiên `1010` mở cổng `80,443` cho Web/HTTPS. Quy tắc mặc định `65500 DenyAllInBound` chặn toàn bộ các cổng còn lại như `3001`, `3010`, `5432`, `9000` và `9001`. Nhóm ghi nhận rõ hạn chế thực tế là cổng `22` hiện đang đặt `Source: Any` để thuận tiện kết nối từ nhiều mạng khác nhau trong quá trình phát triển và chấm bài; trong môi trường vận hành chính thức, quy tắc này cần được thu hẹp về dải IP quản trị cố định hoặc thay thế bằng Azure Bastion/VPN.
 
-**Phần lớp bên trong máy chủ (Phùng Thị Ngọc Bích):**
 Bên trong VM, nhóm bổ sung ba lớp bảo vệ:
 1. Khóa binding về loopback (`127.0.0.1`): trong `docker-compose.yml`, các cổng Web (`3001`), API (`3010`) và PostgreSQL (`5432`) không còn lắng nghe trên `0.0.0.0`. Nhờ đó, ngay cả khi cấu hình nhầm NSG, bên ngoài Internet vẫn không thể kết nối trực tiếp vào dịch vụ nội bộ.
 2. Quản lý biến môi trường bí mật: toàn bộ giá trị nhạy cảm như `POSTGRES_PASSWORD`, `BETTER_AUTH_SECRET`, `APP_ENCRYPTION_KEY` chỉ lưu trong tệp `.env` trên máy chủ Azure. Tệp `.gitignore` chặn `.env`, `*.dump`, `*.pem`, `terraform.tfvars` và `*.tfstate*`. Quá trình rà soát trước khi phát hành tag `v1.1` xác nhận không có thông tin bí mật nào nằm trong lịch sử Git.
@@ -127,23 +125,21 @@ Bên trong VM, nhóm bổ sung ba lớp bảo vệ:
 
 ## Slide 6 — Demo trực tiếp Web live và Endpoint `/health`
 
-**Người trình bày:** Đỗ Thị Phương Linh (Web) và Phùng Thị Ngọc Bích (API `/health`) | **Thời lượng:** khoảng 1 phút 15 giây
+**Người trình bày:** Phùng Thị Ngọc Bích | **Thời lượng:** khoảng 1 phút 15 giây
 
 ### Trọng tâm cần làm rõ
 Xác minh ứng dụng đang hoạt động công khai qua HTTPS hợp lệ và endpoint sức khỏe kiểm tra kết nối cơ sở dữ liệu thực tế thay vì trả phản hồi tĩnh.
 
 ### Nội dung diễn giải chi tiết
-**Phần giao diện Web (Đỗ Thị Phương Linh):**
 Hình bên trái ghi nhận giao diện đăng nhập đang hoạt động tại `https://23-100-91-186.sslip.io/login` với chứng chỉ TLS do Let's Encrypt cấp thông qua Caddy. Khi thực hiện demo trực tiếp, nhóm thao tác tuần tự ba bước ngắn: đăng nhập tài khoản `demo@ngoal.test` để hiển thị ba dự án mẫu (`CLD`, `DB`, `APP`); tạo một công việc mới và cập nhật trạng thái sang `In Progress` kết hợp bộ lọc; cuối cùng tải lại trang để chứng minh dữ liệu đã được ghi thật vào PostgreSQL.
 
-**Phần API `/health` (Phùng Thị Ngọc Bích):**
 Hình bên phải là phản hồi JSON thực tế của `GET https://api.23-100-91-186.sslip.io/health`. Khác với một route trả chuỗi `ok` tĩnh, endpoint này thực thi trực tiếp câu lệnh `SELECT 1` xuống PostgreSQL trong khối `try/catch`. Khi cơ sở dữ liệu hoạt động bình thường, API trả về mã `HTTP 200 OK` kèm `"database":"ok"`. Khi mất kết nối hoặc phát sinh lỗi DB, API trả về mã `HTTP 503` mà không làm dừng tiến trình, giúp Docker healthcheck và reverse proxy nhận diện đúng trạng thái dịch vụ.
 
 ---
 
 ## Slide 7 — Kết quả kiểm thử T1–T7 và Log container
 
-**Người trình bày:** Trần Thu Phương | **Thời lượng:** khoảng 45 giây
+**Người trình bày:** Phùng Thị Ngọc Bích | **Thời lượng:** khoảng 45 giây
 
 ### Trọng tâm cần làm rõ
 Chứng minh toàn bộ 7 kịch bản kiểm thử sau triển khai (T1–T7) đều đạt với bằng chứng đo trực tiếp trên hệ thống live.
@@ -179,7 +175,7 @@ Toàn bộ các phép thử cơ sở dữ liệu được chạy trực tiếp t
 
 ## Slide 9 — Kiểm thử tải HTTPS (Load Testing)
 
-**Người trình bày:** Trần Thu Phương | **Thời lượng:** khoảng 55 giây
+**Người trình bày:** Lê Phương Thảo | **Thời lượng:** khoảng 55 giây
 
 ### Trọng tâm cần làm rõ
 Giải thích ý nghĩa của các chỉ số throughput (`RPS`) và phân vị độ trễ (`p95`, `p99`), lý giải sự khác biệt hiệu năng giữa API JSON và trang Web SSR, đồng thời xác định đúng điểm nghẽn mở rộng.
@@ -215,7 +211,7 @@ Nhóm ghi nhận trung thực rằng máy trạm Windows hiện chưa cài đặ
 
 ## Slide 11 — Giám sát Azure Monitor Metrics
 
-**Người trình bày:** Dương Thị Nga | **Thời lượng:** khoảng 40 giây
+**Người trình bày:** Trần Thu Phương | **Thời lượng:** khoảng 40 giây
 
 ### Trọng tâm cần làm rõ
 Sử dụng dữ liệu đo thực tế từ Azure Monitor để chứng minh cấu hình máy ảo được lựa chọn hợp lý và hệ thống vận hành ổn định, không có rò rỉ bộ nhớ.
