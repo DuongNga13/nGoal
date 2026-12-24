@@ -293,4 +293,4 @@ Kiểm tra lại trên Azure Portal để xác nhận không còn VM, database, 
 ---
 
 > [!NOTE]
-> **Nguồn tham khảo:** Repository này (`DuongNga13/nGoal`) được fork và điều chỉnh phục vụ bài tập lớn môn Điện toán đám mây từ [**quanq026/ngoal**](https://github.com/quanq026/ngoal), vốn được phát triển dựa trên mã nguồn mở **It's a Plan** của [**croffasia**](https://github.com/croffasia/itsaplan) (giấy phép `AGPL-3.0-only`).
+> **Nguồn tham khảo:** Dự án tham khảo mã nguồn mở **It's a Plan** của [**croffasia/itsaplan**](https://github.com/croffasia/itsaplan) (giấy phép `AGPL-3.0-only`).
